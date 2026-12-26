@@ -91,4 +91,22 @@ theorem start_large {n : ℕ} (hn : 4096 ≤ n) :
   push_cast
   linarith only [h, h', Nat.cast_nonneg (α := ℝ) n]
 
+open Filter Topology in
+/-- The starting rank for simultaneous coverage is negligible on the transition scale. -/
+theorem firstRank_small :
+    Tendsto (fun n : ℕ => (firstRank n : ℝ) / scale n) atTop (𝓝 0) := by
+  have hq : (151/150 : ℝ) * (43/25) / √3 < 1 := by
+    rw [div_lt_one (by positivity)]
+    exact lt_sqrt_of_sq_lt (by norm_num)
+  refine tendsto_const_nhds.squeeze' (tendsto_pow_atTop_nhds_zero_of_lt_one
+    (by positivity) hq) ?_ ?_
+  · exact Eventually.of_forall fun n => by unfold scale; positivity
+  filter_upwards [eventually_ge_atTop 4096] with n hn
+  rw [div_pow, firstRank, scale]
+  push_cast
+  refine div_le_div_of_nonneg_right ?_ (by positivity)
+  have h := mul_le_mul (cubic_bound hn) (cutoff_bound n) (by positivity) (by positivity)
+  rw [mul_pow]
+  linarith only [h, show 0 ≤ (n : ℝ)^3 * 2^(n - cutoff n) by positivity]
+
 end CubeCrossing

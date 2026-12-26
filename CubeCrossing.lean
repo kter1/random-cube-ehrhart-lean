@@ -1,2 +1,2 @@
-import CubeCrossing.CoveredCrossing
+import CubeCrossing.Probabilistic
 import CubeCrossing.Example

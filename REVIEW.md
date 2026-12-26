@@ -1,8 +1,30 @@
 # Reading the proof
 
-Start with [covered_crossing](CubeCrossing/CoveredCrossing.lean) and [Growth](CubeCrossing/Hulls.lean). The dimension bound and the growth data are the only hypotheses of the finite crossing theorem. [DeficitBounds](CubeCrossing/Deficit.lean) states (5)–(7) for any covered binary hull, independently of the growth process. The [proof of the deficit estimates](COVERAGE.md) explains the alternative to invoking Ehrhart reciprocity and coefficient monotonicity.
+Start with [Probabilistic](CubeCrossing/Probabilistic.lean). Its central statement is
 
-The proof has four parts.
+~~~lean
+theorem probabilistic_one_crossing :
+    Tendsto (fun n => chance (@Success n)) atTop (𝓝 1)
+~~~
+
+## What is random?
+
+[Orderings](CubeCrossing/Orderings.lean) identifies an outcome with a bijection from the $2^n$ positions to the binary vertices. [Uniform](CubeCrossing/Uniform.lean) divides the number of outcomes satisfying a predicate by the size of this finite space. Positions start at zero, so the prefix of length $m$ uses exactly the indices $i<m$.
+
+The event named **Success** quantifies over all observed ranks of that one ordering. At each rank, **EhrhartPrefix** supplies interior membership of the cube center, degree $n-1$ and the series identity for $0<z<1$. A unique pair of ranks satisfies [Crossings](CubeCrossing/Crossing.lean) and [RankLocation](CubeCrossing/Hulls.lean). Uniqueness already holds for the crossing predicates alone. Before the second crossing, [OnePair](CubeCrossing/Roots.lean) gives the full complex root multiset. Its negative real subset has cardinality $n-3$ because adding two gives the degree. The last step follows by evaluating at $K_2-1$ and $K_2$.
+
+## Why a union bound is enough
+
+1. [Faces](CubeCrossing/Faces.lean) encodes each center with three symbols per coordinate. [FaceMap](CubeCrossing/FaceMap.lean) embeds a $k$-cube by filling the free coordinates of a given face. If the chosen corners of this smaller cube contain its midpoint in their hull, the full sample contains the face center in its hull.
+2. For a nonempty sample on that face missing its midpoint $o$, [Projection](CubeCrossing/Projection.lean) minimizes squared distance to $o$. A Carathéodory support of a minimizer has at most $k+1$ vertices. The nearest point $y$ fixed in advance for that support also minimizes over the full face sample, since the support already attains the minimum. Every sampled corner $v$ has $(v-y)\cdot(y-o)\ge0$ by comparing the squared distances along a short segment.
+3. [Obstruction](CubeCrossing/Obstruction.lean) enumerates words of length $k+1$ in the $2^k$ corners. Repeating a vertex pads short supports. Each word specifies the corners where the score is negative. The two scores for antipodes sum to $-2\lVert y-o\rVert^2$, so at least half the corners are forbidden if $y\ne o$. When $y=o$, the forbidden set is defined to be the whole face. An empty sample on the face avoids any of these sets, including for $k=0$.
+4. [FaceCandidates](CubeCrossing/FaceCandidates.lean) lifts the forbidden sets to the original cube. A missed center implies that the sample avoids at least one of at most $3^n(2^k)^{k+1}$ fixed sets. Each contains at least $2^k/2$ vertices. This argument never conditions on a random support.
+5. [Avoidance](CubeCrossing/Avoidance.lean) counts permutations by swapping the entry at the next position with any vertex and recording the old entry. Write $N_m$ for the number of orderings that avoid a prescribed set of size $d$ for $m$ positions. The swap is injective with the recorded entry, giving $2^n N_{m+1}\le(2^n-d)N_m$. Iteration gives a miss probability at most $\exp(-md/2^n)$. For independent inclusion, [Independent](CubeCrossing/Independent.lean) factors the sum of product weights to obtain $(1-p)^d$ exactly.
+6. [RandomCoverage](CubeCrossing/RandomCoverage.lean) applies the union bound in both models. At the initial rank the negative exponent is $-n^3/2$, and the log of the prefactor is at most $n^2+3n$. [CoverageRate](CubeCrossing/CoverageRate.lean) bounds the total by $\exp(-n^3/4)$ and checks $m_0\le2^n$ when $n\ge4096$. Inclusion preserves coverage, so there is no additional factor from later ranks.
+
+## From coverage to the deterministic theorem
+
+[covered_crossing](CubeCrossing/CoveredCrossing.lean) takes the dimension bound and [Growth](CubeCrossing/Hulls.lean). [DeficitBounds](CubeCrossing/Deficit.lean) states (5)–(7) for any covered binary hull, independently of the growth process. The [proof of the deficit estimates](COVERAGE.md) explains the alternative to invoking Ehrhart reciprocity and coefficient monotonicity.
 
 1. [Divide](CubeCrossing/Divide.lean), [Atoms](CubeCrossing/Atoms.lean) and [Identify](CubeCrossing/Identify.lean) express the missing numerator as a sum of monomials. Reversing the degrees gives an injection at dilation $m+2$.
 2. [LossBounds](CubeCrossing/LossBounds.lean) and [Extract](CubeCrossing/Extract.lean) turn the two mesh counts into relative coefficient errors and evaluation errors. The linear coefficient has a separate bound.
@@ -54,11 +76,13 @@ $$
 2-4\varepsilon+\frac{n+1}{S}<\frac{K_2}{S}\le2+2\varepsilon+\frac{n+2}{S}.
 $$
 
-[Limits](CubeCrossing/Limits.lean) applies a squeeze argument when these inequalities hold eventually and $\varepsilon\to0$. [covered_rank_limits](CubeCrossing/CoveredCrossing.lean) applies it with $\varepsilon=1/n$ and only eventual growth and coverage. The proof supplies no rate for the probability of the initial coverage event.
+[Limits](CubeCrossing/Limits.lean) applies a squeeze argument when these inequalities hold eventually and $\varepsilon\to0$. [covered_rank_limits](CubeCrossing/CoveredCrossing.lean) applies it with $\varepsilon=1/n$ and only eventual growth and coverage. For each fixed tolerance, `location_close` supplies a common dimension threshold for every admissible pair. [rank_concentration](CubeCrossing/Probabilistic.lean) therefore bounds both deviations on the success event without assigning ranks to orderings where a crossing fails.
 
 ## Questions for a reviewer
 
 - Does the boundary convention in [Divide](CubeCrossing/Divide.lean) correctly separate the selected cone from the missing points? Trace a zero barycentric coordinate through both signs of the generic shift.
 - Does the mesh definition model the intended ambient lattice even at the boundary? Check the shift between the number of interior choices and the dilation.
 - Do the conclusions in `Crossings` and `OnePair` capture strictness, multiplicities, boundary ranks and quantifiers correctly?
-- Does the count at the first observed rank correspond exactly to the initial coverage event in the manuscript? The probability statement is a separate target.
+- Can the forbidden sets be fixed before sampling, including the cases of an empty face and a word whose hull contains the center?
+- Does the swapping map count the correct prefix length when the swapped vertex is already among the first $m$ entries?
+- Are the full-dimensionality, root and threshold assertions all inside a single event under the uniform ordering law?

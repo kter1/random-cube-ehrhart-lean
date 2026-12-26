@@ -7,6 +7,18 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 CLAIMS = (
+    "RandomHull.probabilistic_one_crossing", "RandomHull.one_crossing_probability",
+    "RandomHull.rank_concentration", "RandomHull.exists_success", "RandomHull.success_of_initial",
+    "RandomHull.simultaneous_coverage", "RandomHull.sustained_coverage", "RandomHull.initial_coverage",
+    "RandomHull.high_probability", "RandomHull.prefix_failure", "RandomHull.independent_failure",
+    "RandomHull.firstRank_valid", "RandomHull.initial_rate", "firstRank_small", "location_close",
+    "RandomHull.prefix_growth", "RandomHull.prefix_size", "RandomHull.mem_prefixSet",
+    "RandomHull.chance_union", "RandomHull.chance_compl", "RandomHull.avoid_bound",
+    "RandomHull.independent_univ", "RandomHull.independent_avoid_eq", "RandomHull.independent_avoid",
+    "RandomHull.independent_union", "RandomHull.candidate_card", "RandomHull.obstruction",
+    "RandomHull.forbidden_size", "RandomHull.local_obstruction", "RandomHull.local_size",
+    "RandomHull.lift_midpoint", "RandomHull.vertex_card", "RandomHull.center_card",
+    "RandomHull.antipodal_count", "RandomHull.witness", "RandomHull.antipode_score",
     "covered_crossing", "covered_rank_limits", "Growth.prefix_series", "covered_single_hull",
     "covered_window", "covered_deficits", "covered_series", "Covered.contains",
     "Covered.contains_interior", "Cone.good_iff", "Cone.tent_interior", "Cone.box_rep",
@@ -82,6 +94,16 @@ example : Budgets 512 (cutoff 512) (scale 512) := budgets_of_ge le_rfl
 example : (1 : ℝ)/4 * (2/Real.pi)^4 ≤ Eulerian.ratio (Eulerian.A 3) 2 (Eulerian.node 3 2) :=
   Eulerian.sign_uniform le_rfl (by decide) (by decide)
 example : SimpleNegative (Eulerian.A 3) := Eulerian.descent_simple le_rfl
+open CubeCrossing.RandomHull Filter Topology
+example {n m k : ℕ} (hm : m ≤ 2^n) :
+    chance (fun σ : Orderings n => ¬ Centers (prefixSet σ m : Set (Point n)) k) ≤
+      3^n * (2^k)^(k+1) * Real.exp (-((m:ℝ) * 2^k / (2 * 2^n))) :=
+  prefix_failure k hm
+example {n : ℕ} (hn : 1000000 ≤ n) :
+    1 - Real.exp (-((n:ℝ)^3/4)) ≤
+      (Nat.card {σ : Orderings n // Success σ} : ℝ) / Fintype.card (Orderings n) :=
+  one_crossing_probability hn
+example : Tendsto (fun n => chance (@Success n)) atTop (𝓝 1) := probabilistic_one_crossing
 """ + "".join(
             f"#print axioms CubeCrossing.{name}\n" for name in CLAIMS))
         text = run("lake", "env", "lean", "-DwarningAsError=true", str(audit))
@@ -96,7 +118,8 @@ example : SimpleNegative (Eulerian.A 3) := Eulerian.descent_simple le_rfl
         print(f"PASS  {len(CLAIMS)} axiom reports, standard axioms only", flush=True)
         print("PASS  center coverage implies deficit bounds, Growth implies crossings", flush=True)
         print("PASS  budget at n = 512, midpoint and simple negative roots of A₃", flush=True)
-        # Run the four incorrect statements in one Lean session. Require a type
+        print("PASS  coverage bound, finite ordering fraction and limit one", flush=True)
+        # Run the five incorrect statements in one Lean session. Require a type
         # mismatch on each proof line so an unrelated elaboration error cannot pass.
         negative = """import CubeCrossing
 open CubeCrossing
@@ -110,13 +133,16 @@ example {n : ℕ} {B : Finset (Point n)} (h : DeficitBounds B) (hn : 3 ≤ n) :
     1 - (realPoly (numerator B)).coeff 1 / (Eulerian.A n).coeff 1 ≤
       (n:ℝ) * (98/100:ℝ)^n :=
   (h.relative 2 le_rfl (by omega)).2
+open CubeCrossing.RandomHull Filter Topology
+example : Tendsto (fun n => chance (@Success n)) atTop (𝓝 0) :=
+  probabilistic_one_crossing
 """
         audit.write_text(negative)
         errors = run("lake", "env", "lean", str(audit), reject=True)
         reports = re.findall(r"Audit\.lean:(\d+):\d+: error[^:]*: ([^\n]*)", errors)
-        require(sorted(int(line) for line, _ in reports) == [4, 6, 8, 12] and
+        require(sorted(int(line) for line, _ in reports) == [4, 6, 8, 12, 15] and
                 all("type mismatch" in msg.lower() for _, msg in reports), errors)
-        print("PASS  both shifted ranks, flipped sign and exceptional index rejected", flush=True)
+        print("PASS  shifted ranks, flipped sign, exceptional index and wrong probability limit rejected", flush=True)
     print("Replaying project declarations with LeanChecker", flush=True)
     text = run("lake", "env", "leanchecker", "-v", "CubeCrossing")
     replayed = set(re.findall(r"^replaying (CubeCrossing[\w.]*)$", text, re.M))

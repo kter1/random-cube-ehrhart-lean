@@ -30,4 +30,20 @@ theorem rank_limits {i j : ℕ → ℕ} {ε : ℕ → ℝ}
   exact ⟨lo₁.squeeze' hi₁ (h.mono fun _ hn ↦ hn.first_lower.le) (h.mono fun _ hn ↦ hn.first_upper),
     lo₂.squeeze' hi₂ (h.mono fun _ hn ↦ hn.second_lower.le) (h.mono fun _ hn ↦ hn.second_upper)⟩
 
+/-- A common dimension threshold works for every pair of admissible ranks,
+including ranks selected by a random ordering. -/
+theorem location_close {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ n : ℕ in atTop, ∀ i j : ℕ, RankLocation n ((Real.sqrt 3)^n) (1/(n : ℝ)) i j →
+      |(i : ℝ)/(Real.sqrt 3)^n - 1| < δ ∧ |(j : ℝ)/(Real.sqrt 3)^n - 2| < δ := by
+  have hq : 0 < δ / 4 := by positivity
+  filter_upwards [tendsto_one_div_atTop_nhds_zero_nat.eventually_lt_const hq,
+    (shift_limit 2).eventually_lt_const hq] with n he hs
+  intro i j h
+  have hl : 0 ≤ ((n+1 : ℕ) : ℝ) / (Real.sqrt 3)^n := by positivity
+  refine ⟨abs_lt.mpr ⟨?_, ?_⟩, abs_lt.mpr ⟨?_, ?_⟩⟩
+  · linarith [h.first_lower]
+  · linarith [h.first_upper]
+  · linarith [h.second_lower]
+  · linarith [h.second_upper]
+
 end CubeCrossing

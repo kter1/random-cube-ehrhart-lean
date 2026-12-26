@@ -1,16 +1,18 @@
 # One crossing for cube-hull Ehrhart numerators
 
-**Lean 4.31.0 · v0.3.0 · Deterministic theorem from face-center coverage**
+**Lean 4.31.0 · v0.4.0 · Probabilistic one-crossing theorem**
 
-[Main theorem](CubeCrossing/CoveredCrossing.lean) · [Deficit bounds](CubeCrossing/Deficit.lean) · [Counting argument](COVERAGE.md) · [Conclusions](CubeCrossing/Crossing.lean) · [Proof guide](REVIEW.md) · [Verifier](verify.py)
+[Main theorem](CubeCrossing/Probabilistic.lean) · [Random coverage](CubeCrossing/RandomCoverage.lean) · [Deterministic theorem](CubeCrossing/CoveredCrossing.lean) · [Proof guide](REVIEW.md) · [Verifier](verify.py)
 
-The library proves the deterministic part of Proposed Theorem 1 in *Gaussian windows at fixed size and the growth of random cube hulls*, including the coefficient estimates from Part A of *Two transitions for Ehrhart numerators of random 0/1 polytopes*. The reference is the two-paper v0.2.0 snapshot at commit `55f7e503560ac1319d39ae467e606b40a403fc0c`. The formalization is AI-assisted and open for mathematical review.
+This library formalizes Proposed Theorem 1 of *Gaussian windows at fixed size and the growth of random cube hulls*. It includes the coefficient estimates from Part A of *Two transitions for Ehrhart numerators of random 0/1 polytopes*. The reference is the two-paper v0.2.0 snapshot at commit `55f7e503560ac1319d39ae467e606b40a403fc0c`. The formalization is AI-assisted and open for mathematical review.
 
 ## Main theorem
 
-Put $S=(\sqrt{3})^n$, $k=\lfloor11n/50\rfloor$ and $m_0=n^3 2^{n-k}$. For every $n\ge10^6$, start with $m_0$ binary vertices whose convex hull contains the centers of all $k$-dimensional cube faces. Add one fresh binary vertex at each step through rank $2^n$.
+Choose a uniformly random ordering of all $2^n$ cube vertices. Let $P_m$ be the convex hull of the first $m$ vertices. Set $S=(\sqrt{3})^n$, $k=\lfloor 11n/50\rfloor$ and $m_0=n^3 2^{n-k}$.
 
-[covered_crossing](CubeCrossing/CoveredCrossing.lean) proves there are two unique ranks $m_0<K_1<K_2\le2^n$. Throughout $m_0\le m\le2^n$,
+[probabilistic_one_crossing](CubeCrossing/Probabilistic.lean) proves that the probability of the following **single event** tends to one. For $n\ge10^6$, [one_crossing_probability](CubeCrossing/Probabilistic.lean) gives the explicit lower bound $1-\exp(-n^3/4)$.
+
+There are unique ranks $m_0<K_1<K_2\le2^n$. Simultaneously for every $m_0\le m\le2^n$, the hull $P_m$ is full dimensional, its Ehrhart numerator has degree $n-1$, and
 
 - the Ehrhart numerator is strictly log-concave exactly when $m\ge K_1$,
 - its roots are all simple and negative exactly when $m\ge K_2$,
@@ -24,7 +26,20 @@ $$
 2-\frac4n+\frac{n+1}S<\frac{K_2}S\le2+\frac2n+\frac{n+2}S.
 $$
 
-For sequences of chains satisfying [Growth](CubeCrossing/Hulls.lean) eventually, `covered_rank_limits` gives the limits 1 and 2. The dimension cutoff is a sufficient bound. The proof makes no assertion about earlier prefixes.
+[rank_concentration](CubeCrossing/Probabilistic.lean) proves that, for every $\delta>0$, both ratios are within $\delta$ of 1 and 2 respectively with probability tending to one. [firstRank_small](CubeCrossing/Endpoints.lean) proves $m_0/S\to0$. The cutoff is sufficient. There is no assertion about earlier prefixes.
+
+## Probability of simultaneous coverage
+
+For any face dimension $k$, [prefix_failure and independent_failure](CubeCrossing/RandomCoverage.lean) prove
+
+$$
+\Pr(\text{some }k\text{-face center is missing from the hull})
+\le 3^n (2^k)^{k+1}\exp\!\left(-\frac{\mu 2^k}{2\cdot 2^n}\right).
+$$
+
+Here $\mu=m$ for the first $0\le m\le 2^n$ positions of a uniform ordering, or $\mu=p\,2^n$ for independent inclusion with probability $0\le p\le1$. The [witness count](CubeCrossing/FaceCandidates.lean) improves the manuscript's prefactor by allowing repeated vertices and handling an empty face with the same list.
+
+For $n\ge4096$, [sustained_coverage](CubeCrossing/RandomCoverage.lean) gives the following guarantee for a uniform ordering. With probability at least $1-\exp(-n^3/4)$, every prefix from $m_0$ onward covers all face centers of dimension at least $\lfloor11n/50\rfloor$. One initial coverage event suffices for [covered_crossing](CubeCrossing/CoveredCrossing.lean).
 
 ## From a covered hull to (5)–(7)
 
@@ -54,15 +69,15 @@ $$
 
 The first includes $x_j=0$. [Perturbation](CubeCrossing/Perturbation.lean) proves that every real polynomial of degree $n-1$ with all relative coefficient errors strictly below $\frac14(2/\pi)^N$ has $n-1$ distinct negative roots. This includes $A_n$ itself.
 
-For $n\ge512$, [budgets_of_ge](CubeCrossing/Budgets.lean) proves both binomial-sum bounds for the cutoff below, including the lower-order terms. The [endpoint inequalities](CubeCrossing/Endpoints.lean) all hold for $n\ge4096$. These cutoffs are sufficient for the indicated estimates only.
+For $n\ge512$, [budgets_of_ge](CubeCrossing/Budgets.lean) proves both binomial-sum bounds for the stated cutoff, including the lower-order terms. The [endpoint inequalities](CubeCrossing/Endpoints.lean) all hold for $n\ge4096$. These cutoffs are sufficient for the indicated estimates only.
 
 ## Scope and assumptions
 
-The main theorem takes only the dimension bound and [Growth](CubeCrossing/Hulls.lean). The initial face coverage and ordering assumptions are explicit. [covered_single_hull](CubeCrossing/CoveredCrossing.lean) proves the coefficient bounds, tail estimates and higher log-concavity comparisons that the earlier [conditional results](CubeCrossing/Effective.lean) required. The root brackets follow from the grid estimates.
+The limit theorem is unconditional. [chance](CubeCrossing/Uniform.lean) is the number of successful orderings divided by the total number of orderings. [prefix_growth](CubeCrossing/Orderings.lean) derives [Growth](CubeCrossing/Hulls.lean) from coverage at the first observed rank. [covered_single_hull](CubeCrossing/CoveredCrossing.lean) proves the coefficient bounds, tail estimates and higher log-concavity comparisons that the earlier [conditional results](CubeCrossing/Effective.lean) required. The root brackets follow from the grid estimates.
 
 The [numerator](CubeCrossing/Numerator.lean) is defined by binomial convolution through degree $n$. [covered_series](CubeCrossing/Deficit.lean) proves its generating identity for the entire counting sequence at every real $0<z<1$. [Growth.prefix_series](CubeCrossing/CoveredCrossing.lean) also proves that every observed hull has the cube center in its interior.
 
-The probability of initial coverage under random sampling, the Gaussian windows and their correlations remain outside this library. The formal proof does not establish originality or certify the translation of the paper.
+The ordering theorem covers Proposed Theorem 1. Independent sampling is treated through face coverage. The Gaussian windows and their correlations remain outside this library. The formal proof does not establish originality or certify the translation of the paper.
 
 ## Reproduce
 
@@ -74,7 +89,7 @@ lake build
 python3 -I -B verify.py
 ~~~
 
-The [verifier](verify.py) uses only the Python standard library. It runs the build, checks 120 axiom reports against `propext`, `Classical.choice` and `Quot.sound`, tests the budget cutoff and the $n=3$ midpoint, checks that Lean rejects two shifted ranks, a flipped midpoint sign and an attempt to use (7) at the exceptional linear coefficient, then runs `lake env leanchecker -v CubeCrossing`. Replay uses Lean's kernel with the imported environment. It does not independently check Mathlib from first principles or validate the translation from the manuscript.
+The [verifier](verify.py) uses only the Python standard library. It builds the library and checks 156 axiom reports against `propext`, `Classical.choice` and `Quot.sound`. Positive controls cover the finite probability bound, limit, budget cutoff and $n=3$ midpoint. Five negative controls require Lean to reject two shifted ranks, a flipped midpoint sign, an attempt to use (7) at the exceptional linear coefficient and the wrong probability limit. Finally it runs `lake env leanchecker -v CubeCrossing`. Replay uses Lean's kernel with the imported environment. It does not independently check Mathlib from first principles or validate the translation from the manuscript.
 
 The toolchain and dependency lockfile are committed. Mathlib is pinned to `fabf563a7c95a166b8d7b6efca11c8b4dc9d911f`. Local dependency caches, compiled objects and manuscripts are excluded.
 
