@@ -1,6 +1,13 @@
 # Reading the proof
 
-Start with [Signs](CubeCrossing/Signs.lean) for the unconditional Part C result and [Effective](CubeCrossing/Effective.lean) for the application. The two crossing statements share the same conclusion. `crossing_from_structural` applies directly to the older [Structural](CubeCrossing/Theorem.lean) interface. `crossing_from_deficits` constructs its grid from the error estimates.
+Start with [covered_crossing](CubeCrossing/CoveredCrossing.lean) and [Growth](CubeCrossing/Hulls.lean). The dimension bound and the growth data are the only hypotheses of the finite crossing theorem. [DeficitBounds](CubeCrossing/Deficit.lean) states (5)–(7) for any covered binary hull, independently of the growth process. The [proof of the deficit estimates](COVERAGE.md) explains the alternative to invoking Ehrhart reciprocity and coefficient monotonicity.
+
+The proof has four parts.
+
+1. [Divide](CubeCrossing/Divide.lean), [Atoms](CubeCrossing/Atoms.lean) and [Identify](CubeCrossing/Identify.lean) express the missing numerator as a sum of monomials. Reversing the degrees gives an injection at dilation $m+2$.
+2. [LossBounds](CubeCrossing/LossBounds.lean) and [Extract](CubeCrossing/Extract.lean) turn the two mesh counts into relative coefficient errors and evaluation errors. The linear coefficient has a separate bound.
+3. [Signs](CubeCrossing/Signs.lean) proves both Part C inequalities for the Eulerian polynomial. [HullGrid](CubeCrossing/HullGrid.lean) transfers these signs from index three on.
+4. [Shape](CubeCrossing/Shape.lean) and [TailEstimates](CubeCrossing/TailEstimates.lean) discharge the remaining inputs of [Effective](CubeCrossing/Effective.lean). The one-insertion comparison then gives both permanent transitions.
 
 ## Eulerian sign lemma
 
@@ -14,7 +21,7 @@ Start with [Signs](CubeCrossing/Signs.lean) for the unconditional Part C result 
 
 [HullGrid](CubeCrossing/HullGrid.lean) takes two quantitative inputs from Part A. At $|x_j|\le R$ it uses the evaluation error implied by (6) and nonnegative deficits, including the reversed polynomial for negative $x_j$. At $|x_j|>R$ it uses the coefficient estimate (7) with a reduced decay rate. It takes no signs of hull evaluations as inputs.
 
-[Effective](CubeCrossing/Effective.lean) bounds the absolute linear deficit by $2^n$ using the exact first coefficient and a binary encoding of the vertices. [Quadratic](CubeCrossing/Quadratic.lean) gives $A_n(z)\ge3^n z^2/2$ for positive $z$ and $n\ge512$. At index three and later, [Linear](CubeCrossing/Linear.lean) bounds the relative cost of the linear deficit by $0.99^n$. [Clearance](CubeCrossing/Clearance.lean) shows that both error bounds fit strictly inside the respective margins under the displayed window conditions in the [README](README.md). This supplies the $n-3$ brackets, the positive evaluation at $-z_3$ and, with [Endpoints](CubeCrossing/Endpoints.lean), the separation $-z_3<-3/S$.
+[Effective](CubeCrossing/Effective.lean) bounds the absolute linear deficit by $2^n$ using the exact first coefficient and a binary encoding of the vertices. [Quadratic](CubeCrossing/Quadratic.lean) gives $A_n(z)\ge3^n z^2/2$ for positive $z$ and $n\ge512$. At index three and later, [Linear](CubeCrossing/Linear.lean) bounds the relative cost of the linear deficit by $0.99^n$. [Clearance](CubeCrossing/Clearance.lean) shows that both error bounds fit strictly inside the respective margins with $\gamma=1/100$ and $R=n/4000$. [covered_window](CubeCrossing/CoveredCrossing.lean) verifies $6\le\gamma n$ and $2\pi^2\le\gamma R^2$ at the stated cutoff. This supplies the $n-3$ brackets, the positive evaluation at $-z_3$ and, with [Endpoints](CubeCrossing/Endpoints.lean), the separation $-z_3<-3/S$.
 
 ## From vertices to coefficient increments
 
@@ -27,7 +34,7 @@ Start with [Signs](CubeCrossing/Signs.lean) for the unconditional Part C result 
 
 ## Two changes from the paper's crossing proof
 
-**Keep the witness.** [Comparisons](CubeCrossing/Comparisons.lean) proves $F_{m+1}(u)\le F_m(u)-u/(5S)$ for each admissible $u$. A negative witness persists. This is the sign test in §2b without the need to formalize a moving minimum. The first coefficient comparison $b<a^2$ also persists once attained. The remaining comparisons at indices at least two are inputs.
+**Keep the witness.** [Comparisons](CubeCrossing/Comparisons.lean) proves $F_{m+1}(u)\le F_m(u)-u/(5S)$ for each admissible $u$. A negative witness persists. This is the sign test in §2b without the need to formalize a moving minimum. The first coefficient comparison $b<a^2$ also persists once attained. At indices at least two, [Shape](CubeCrossing/Shape.lean) supplies the strict comparisons.
 
 **Use three points.** In the absence of a negative witness, [Dichotomy](CubeCrossing/Dichotomy.lean) shows $F(1)\ge0$ and $F(3)>F(1)^3$. The latter follows from $F(1)\le2.1$ and $F(3)-3F(1)\ge3.4$. An interior zero would be a local minimum, hence a repeated root. [Arithmetic](CubeCrossing/Arithmetic.lean) rules this out using the minimal polynomial over the integers. It has degree at least two for a nonintegral root in $(-1,0)$, divides both the polynomial and its derivative, and its removal would leave too many distinct roots for the remaining degree.
 
@@ -47,11 +54,11 @@ $$
 2-4\varepsilon+\frac{n+1}{S}<\frac{K_2}{S}\le2+2\varepsilon+\frac{n+2}{S}.
 $$
 
-[Limits](CubeCrossing/Limits.lean) applies a squeeze argument when these inequalities hold eventually and $\varepsilon\to0$. The proof supplies no rate for the probability of the initial coverage event.
+[Limits](CubeCrossing/Limits.lean) applies a squeeze argument when these inequalities hold eventually and $\varepsilon\to0$. [covered_rank_limits](CubeCrossing/CoveredCrossing.lean) applies it with $\varepsilon=1/n$ and only eventual growth and coverage. The proof supplies no rate for the probability of the initial coverage event.
 
 ## Questions for a reviewer
 
-- Do the estimates (6) and (7), with reversal, supply `Deficits` uniformly over the covered hulls? Check the reduced exponent and the dependence of the central width on dimension.
+- Does the boundary convention in [Divide](CubeCrossing/Divide.lean) correctly separate the selected cone from the missing points? Trace a zero barycentric coordinate through both signs of the generic shift.
 - Does the mesh definition model the intended ambient lattice even at the boundary? Check the shift between the number of interior choices and the dilation.
 - Do the conclusions in `Crossings` and `OnePair` capture strictness, multiplicities, boundary ranks and quantifiers correctly?
-- Can the coverage argument alone supply the monicity, degree and error fields of `SingleHull`? The coefficient comparisons at indices at least two also require a quantitative margin.
+- Does the count at the first observed rank correspond exactly to the initial coverage event in the manuscript? The probability statement is a separate target.

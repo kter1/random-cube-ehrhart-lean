@@ -1,3 +1,2 @@
-import CubeCrossing.Effective
-import CubeCrossing.Limits
+import CubeCrossing.CoveredCrossing
 import CubeCrossing.Example

@@ -1,12 +1,46 @@
 # One crossing for cube-hull Ehrhart numerators
 
-**Lean 4.31.0 · v0.2.0 · Eulerian sign estimates and conditional one-crossing theorem**
+**Lean 4.31.0 · v0.3.0 · Deterministic theorem from face-center coverage**
 
-This repository checks the Eulerian sign lemma in Part C of the main paper and the deterministic transition argument in §§2–2b of *Gaussian windows at fixed size and the growth of random cube hulls*, companion to *Two transitions for Ehrhart numerators of random 0/1 polytopes*. The target is the two-paper v0.2.0 snapshot at commit `55f7e503560ac1319d39ae467e606b40a403fc0c`. The development is AI-assisted and open for mathematical review.
+[Main theorem](CubeCrossing/CoveredCrossing.lean) · [Deficit bounds](CubeCrossing/Deficit.lean) · [Counting argument](COVERAGE.md) · [Conclusions](CubeCrossing/Crossing.lean) · [Proof guide](REVIEW.md) · [Verifier](verify.py)
 
-[Sign estimates](CubeCrossing/Signs.lean) · [Binomial sums](CubeCrossing/Budgets.lean) · [Crossing theorem](CubeCrossing/Effective.lean) · [Exact conclusion](CubeCrossing/Crossing.lean) · [Proof guide](REVIEW.md) · [Worked example](CubeCrossing/Example.lean)
+The library proves the deterministic part of Proposed Theorem 1 in *Gaussian windows at fixed size and the growth of random cube hulls*, including the coefficient estimates from Part A of *Two transitions for Ehrhart numerators of random 0/1 polytopes*. The reference is the two-paper v0.2.0 snapshot at commit `55f7e503560ac1319d39ae467e606b40a403fc0c`. The formalization is AI-assisted and open for mathematical review.
 
-## Unconditional results
+## Main theorem
+
+Put $S=(\sqrt{3})^n$, $k=\lfloor11n/50\rfloor$ and $m_0=n^3 2^{n-k}$. For every $n\ge10^6$, start with $m_0$ binary vertices whose convex hull contains the centers of all $k$-dimensional cube faces. Add one fresh binary vertex at each step through rank $2^n$.
+
+[covered_crossing](CubeCrossing/CoveredCrossing.lean) proves there are two unique ranks $m_0<K_1<K_2\le2^n$. Throughout $m_0\le m\le2^n$,
+
+- the Ehrhart numerator is strictly log-concave exactly when $m\ge K_1$,
+- its roots are all simple and negative exactly when $m\ge K_2$,
+- before $K_2$ there are $n-3$ distinct negative roots and exactly one nonreal conjugate pair, all simple.
+
+[Crossings.unique and Crossings.last_step](CubeCrossing/Crossing.lean) give uniqueness and the exact change at $K_2$. [RankLocation](CubeCrossing/Hulls.lean) gives the finite bounds
+
+$$
+1-\frac1n+\frac{n+1}S<\frac{K_1}S\le1+\frac1n+\frac{n+2}S,
+\qquad
+2-\frac4n+\frac{n+1}S<\frac{K_2}S\le2+\frac2n+\frac{n+2}S.
+$$
+
+For sequences of chains satisfying [Growth](CubeCrossing/Hulls.lean) eventually, `covered_rank_limits` gives the limits 1 and 2. The dimension cutoff is a sufficient bound. The proof makes no assertion about earlier prefixes.
+
+## From a covered hull to (5)–(7)
+
+[covered_deficits](CubeCrossing/Deficit.lean) applies to **any** binary hull with all $k$-face centers covered, $0\le k\le0.22n$ and $n\ge10^6$. It has no sample-size or insertion-order assumption. [Centers.covered](CubeCrossing/Coverage.lean) extends coverage at exactly dimension $k$ to all larger dimensions.
+
+Let $H$ be the numerator and $A_n$ the Eulerian polynomial. Write $e_i=[t^i]A_n$, $h_i=[t^i]H$, $D=A_n-H$ and $D^\vee(z)=z^{n-1}D(1/z)$. Lean proves monicity and degree $n-1$ for $H$, coefficientwise nonnegativity of $D$, and the following estimates.
+
+| Part A | Range | Bound |
+| --- | --- | --- |
+| (5) | $0<z\le1$ | $\max(D(z)-D_1z,D^\vee(z))\le0.98^n A_n(z)$ |
+| (6) | $1/n\le z\le1$ | $\max(D(z),D^\vee(z))\le0.62^n A_n(z)$ |
+| (7) | $2\le i<n$ | $0\le1-h_i/e_i\le n\,0.98^n$ |
+
+The [proof](CubeCrossing/LossBounds.lean) extends (6) down to $z=e^{-n/4000}$. This permits the wider central grid $|x|\le n/4000$ at the finite cutoff. The [half-open partition](CubeCrossing/Divide.lean) gives a [direct proof for cube hulls](COVERAGE.md). Its reverse injection suffices for the inequalities. The full reversed series equality in (3) is outside the proof.
+
+## Eulerian sign estimates and insertion bounds
 
 For $n\ge3$, let $A_n$ be the [Eulerian polynomial](CubeCrossing/Descent.lean) defined by the ordinary descent recurrence. Set $N=n+1$, $x_j=\pi\cot(\pi j/N)$ and $z_j=e^{-x_j}$. The $z_j$ increase strictly. For $1\le j\le n$, [sign_uniform and sign_local](CubeCrossing/Signs.lean) prove both bounds from Part C.
 
@@ -22,32 +56,13 @@ The first includes $x_j=0$. [Perturbation](CubeCrossing/Perturbation.lean) prove
 
 For $n\ge512$, [budgets_of_ge](CubeCrossing/Budgets.lean) proves both binomial-sum bounds for the cutoff below, including the lower-order terms. The [endpoint inequalities](CubeCrossing/Endpoints.lean) all hold for $n\ge4096$. These cutoffs are sufficient for the indicated estimates only.
 
-## Conditional crossing theorem
+## Scope and assumptions
 
-Consider a chain of cube-vertex sets that grows by one fresh vertex at every rank from $m_0$ to $2^n$. Assume the first hull covers every $k$-face center. Use
+The main theorem takes only the dimension bound and [Growth](CubeCrossing/Hulls.lean). The initial face coverage and ordering assumptions are explicit. [covered_single_hull](CubeCrossing/CoveredCrossing.lean) proves the coefficient bounds, tail estimates and higher log-concavity comparisons that the earlier [conditional results](CubeCrossing/Effective.lean) required. The root brackets follow from the grid estimates.
 
-$$
-S=(\sqrt{3})^n,\qquad k=\lfloor 11n/50\rfloor,\qquad m_0=n^3 2^{n-k}.
-$$
+The [numerator](CubeCrossing/Numerator.lean) is defined by binomial convolution through degree $n$. [covered_series](CubeCrossing/Deficit.lean) proves its generating identity for the entire counting sequence at every real $0<z<1$. [Growth.prefix_series](CubeCrossing/CoveredCrossing.lean) also proves that every observed hull has the cube center in its interior.
 
-Under the [finite input bounds below](#what-remains-assumed), `CubeCrossing.crossing_from_deficits` gives ranks $m_0<K_1<K_2\le 2^n$. Throughout this interval of observation, including both endpoints,
-
-- the numerator is strictly log-concave exactly at ranks $m\ge K_1$,
-- every root is simple and negative exactly at ranks $m\ge K_2$,
-- at each earlier rank $m_0\le m<K_2$, the roots consist of $n-3$ distinct negative roots and one nonreal conjugate pair, with multiplicities accounted for.
-
-`Crossings.unique` proves uniqueness of both ranks. `Crossings.last_step` specializes the root conclusions to $K_2-1$ and $K_2$. The theorem also bounds both normalized ranks. Given those bounds eventually and errors tending to zero, [`rank_limits`](CubeCrossing/Limits.lean) proves convergence to 1 and 2.
-
-## What remains assumed
-
-[Effective.lean](CubeCrossing/Effective.lean) offers two ways to apply the crossing theorem for $n\ge4096$ and $\varepsilon\le1/20$. Both take [Growth](CubeCrossing/Hulls.lean), which specifies the initial rank, binary vertices, initial center coverage and fresh insertions. Both require uniform single-hull estimates for all covered sets of at least $m_0$ vertices.
-
-- `crossing_from_structural` retains the [original structural assumptions](CubeCrossing/Theorem.lean), including the disjoint root brackets. It supplies the binomial sums, scale and endpoint inequalities internally.
-- `crossing_from_deficits` derives the brackets. It uses [SingleHull](CubeCrossing/Effective.lean) for monicity, degree, the normalized quadratic error, the two tail estimates, strict coefficient comparisons at indices at least two, and [Deficits](CubeCrossing/HullGrid.lean). The latter bounds the normalized evaluation error by $0.62^n$ at central grid points with $j\ge3$ and the relative coefficient errors by $e^{-\gamma n}$ except at index one. The large linear error is handled in the proof.
-
-The second formulation also takes explicit [Window](CubeCrossing/HullGrid.lean) inequalities on the rate $\gamma$ and central width $R$. It requires $0<\gamma\le0.01$, $\gamma n\ge6$, $R\ge0$ and $\gamma R^2\ge2\pi^2$. For fixed $\gamma$ and the manuscript's $R=\log n$, these additional conditions hold only for sufficiently large $n$. At $n=4096$ even $\gamma=0.01$ gives $\gamma(\log n)^2<1$, below the required $2\pi^2$. A smaller positive rate can absorb the factor $n$ in (7) for large $n$. This application still needs a derivation of the single-hull estimates from coverage.
-
-The [numerator](CubeCrossing/Numerator.lean) is defined by the binomial convolution of the counting series through degree $n$. Counts use rational meshes in the original hull. The proof includes the first four coefficient identities. A general Ehrhart theorem identifying the full series beyond degree $n$, the probability statements, Gaussian windows and originality are outside the formalization.
+The probability of initial coverage under random sampling, the Gaussian windows and their correlations remain outside this library. The formal proof does not establish originality or certify the translation of the paper.
 
 ## Reproduce
 
@@ -59,7 +74,7 @@ lake build
 python3 -I -B verify.py
 ~~~
 
-The [verifier](verify.py) uses only the Python standard library. It runs the build, checks 70 axiom reports against `propext`, `Classical.choice` and `Quot.sound`, tests the budget cutoff and the $n=3$ midpoint, checks that Lean rejects two shifted ranks and a flipped midpoint sign, then runs `lake env leanchecker -v CubeCrossing`. Replay uses Lean's kernel with the imported environment. It does not independently check Mathlib from first principles or validate the translation from the manuscript.
+The [verifier](verify.py) uses only the Python standard library. It runs the build, checks 120 axiom reports against `propext`, `Classical.choice` and `Quot.sound`, tests the budget cutoff and the $n=3$ midpoint, checks that Lean rejects two shifted ranks, a flipped midpoint sign and an attempt to use (7) at the exceptional linear coefficient, then runs `lake env leanchecker -v CubeCrossing`. Replay uses Lean's kernel with the imported environment. It does not independently check Mathlib from first principles or validate the translation from the manuscript.
 
 The toolchain and dependency lockfile are committed. Mathlib is pinned to `fabf563a7c95a166b8d7b6efca11c8b4dc9d911f`. Local dependency caches, compiled objects and manuscripts are excluded.
 

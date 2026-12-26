@@ -7,6 +7,18 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 CLAIMS = (
+    "covered_crossing", "covered_rank_limits", "Growth.prefix_series", "covered_single_hull",
+    "covered_window", "covered_deficits", "covered_series", "Covered.contains",
+    "Covered.contains_interior", "Cone.good_iff", "Cone.tent_interior", "Cone.box_rep",
+    "Cone.optimal", "Cone.Active.inj", "Cone.Generic.nz", "Cone.direction",
+    "Cone.Frame.forward", "Cone.Frame.backward", "Cone.Frame.unique", "Cone.partition_exists",
+    "Cone.codes_exist", "Cone.Partition.codes", "Cone.Codes.count", "Cone.Codes.rev_zero",
+    "Cone.Codes.bad_forward", "Cone.Codes.bad_reverse", "Cone.Codes.no_top", "Cone.Codes.bounds",
+    "digit_mean", "digit_coarse", "digit_fine", "bad_coarse", "bad_fine", "cube_series",
+    "central_range", "small_terms", "coarse_loss", "fine_loss", "absorb_rate",
+    "Cone.enumerator_series", "Cone.identify", "Cone.mirror_eval", "Cone.coefficient_bound",
+    "Cone.central_error", "Cone.extract", "Eulerian.peak", "Eulerian.coeff_mirror", "Eulerian.row_margin",
+    "shape_of_deficits", "tails_of_coeff",
     "crossing_from_structural", "crossing_from_deficits", "SingleHull.structural", "binary_card", "linear_deficit",
     "budget_tilt", "halves_exp", "thirds_exp", "budgets_of_ge",
     "scale_large", "firstRank_large", "third_large", "start_large", "finish_large",
@@ -58,6 +70,14 @@ def main():
         audit = Path(tmp) / "Audit.lean"
         audit.write_text("""import CubeCrossing
 open CubeCrossing
+example {n k : ℕ} (hn : 1000000 ≤ n)
+    (B : Finset (Point n)) (hb : ∀ w ∈ B, Binary w)
+    (hc : Centers (B : Set (Point n)) k) (hk : (k:ℝ) ≤ 11/50 * (n:ℝ)) :
+    DeficitBounds B := covered_deficits hn hb hc.covered hk
+example {n : ℕ} (hn : 1000000 ≤ n) {A : ℕ → Finset (Point n)}
+    (g : Growth A (cutoff n) (firstRank n) (2^n)) :
+    ∃ i j, Crossings (prefixNumerator A) (firstRank n) (2^n) i j ∧
+      RankLocation n (scale n) (1/(n:ℝ)) i j := covered_crossing hn g
 example : Budgets 512 (cutoff 512) (scale 512) := budgets_of_ge le_rfl
 example : (1 : ℝ)/4 * (2/Real.pi)^4 ≤ Eulerian.ratio (Eulerian.A 3) 2 (Eulerian.node 3 2) :=
   Eulerian.sign_uniform le_rfl (by decide) (by decide)
@@ -74,18 +94,29 @@ example : SimpleNegative (Eulerian.A 3) := Eulerian.descent_simple le_rfl
                 deps = {item.strip() for item in match[1].split(",")}
                 require(deps <= ALLOWED, f"{name} uses unexpected axioms {deps - ALLOWED}")
         print(f"PASS  {len(CLAIMS)} axiom reports, standard axioms only", flush=True)
-        for i, j in [(15, 25), (16, 26)]:
-            audit.write_text("import CubeCrossing\nopen CubeCrossing\n"
-                             f"example : Crossings demo 6 31 {i} {j} := demo_crossings\n")
-            run("lake", "env", "lean", str(audit), reject=True)
+        print("PASS  center coverage implies deficit bounds, Growth implies crossings", flush=True)
         print("PASS  budget at n = 512, midpoint and simple negative roots of A₃", flush=True)
-        audit.write_text("""import CubeCrossing
+        # Run the four incorrect statements in one Lean session. Require a type
+        # mismatch on each proof line so an unrelated elaboration error cannot pass.
+        negative = """import CubeCrossing
 open CubeCrossing
+example : Crossings demo 6 31 15 25 :=
+  demo_crossings
+example : Crossings demo 6 31 16 26 :=
+  demo_crossings
 example : (1 : ℝ)/4 * (2/Real.pi)^4 ≤ -Eulerian.ratio (Eulerian.A 3) 2 (Eulerian.node 3 2) :=
   Eulerian.sign_uniform (n := 3) (j := 2) le_rfl (by decide) (by decide)
-""")
-        run("lake", "env", "lean", str(audit), reject=True)
-        print("PASS  both shifted ranks and the flipped midpoint sign rejected by Lean", flush=True)
+example {n : ℕ} {B : Finset (Point n)} (h : DeficitBounds B) (hn : 3 ≤ n) :
+    1 - (realPoly (numerator B)).coeff 1 / (Eulerian.A n).coeff 1 ≤
+      (n:ℝ) * (98/100:ℝ)^n :=
+  (h.relative 2 le_rfl (by omega)).2
+"""
+        audit.write_text(negative)
+        errors = run("lake", "env", "lean", str(audit), reject=True)
+        reports = re.findall(r"Audit\.lean:(\d+):\d+: error[^:]*: ([^\n]*)", errors)
+        require(sorted(int(line) for line, _ in reports) == [4, 6, 8, 12] and
+                all("type mismatch" in msg.lower() for _, msg in reports), errors)
+        print("PASS  both shifted ranks, flipped sign and exceptional index rejected", flush=True)
     print("Replaying project declarations with LeanChecker", flush=True)
     text = run("lake", "env", "leanchecker", "-v", "CubeCrossing")
     replayed = set(re.findall(r"^replaying (CubeCrossing[\w.]*)$", text, re.M))
