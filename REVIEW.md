@@ -15,14 +15,15 @@ The event named **Success** quantifies over all observed ranks of that one order
 
 ## Compare the statement with the supplement
 
-The six Lean modules in [review](review/) are separate from the library import graph. They check the translation against the v0.2.0 supplement, `fixed-size.tex` lines 51–62. Run the [review checker](review/check_review.py) after the main verifier.
+The seven Lean modules in [review](review/) are separate from the library import graph. They check Proposed Theorem 1 in the v0.2.0 supplement (lines 51–62 of fixed-size.tex) and the extra coefficient properties in its coverage lemma (line 138). Run the [review checker](review/check_review.py) after the main verifier.
 
 1. [SampleCheck](review/SampleCheck.lean) writes the floor and ceiling as in the paper, identifies the prefix hull directly from the ordering and verifies that the sample space has $(2^n)!$ outcomes.
 2. [Lattice](review/Lattice.lean) proves a bijection with integer vectors in each positive dilation and treats dilation zero separately. [SeriesCheck](review/SeriesCheck.lean) recovers the coefficient identity for every index from the analytic series.
 3. [RootCheck](review/RootCheck.lean) checks the two full complex root multisets. [Stress](review/Stress.lean) shows why the fixed degree matters, tests the ranks immediately before and at both crossings, and proves the bound on the degree of the reversed deficit.
 4. [Manuscript](review/Manuscript.lean) states the crossing claim as `Referee.PaperEvent`. For $n\ge3$, `Referee.translation` proves that the library's success event implies this event. That direction transfers the probability lower bound. The library also specifies quantitative rank locations.
+5. [Positive](review/Positive.lean) uses initial coverage to prove the crossing event and the two extra coefficient properties together. At each observed rank the crossing event supplies a numerator. The second clause applies to every polynomial satisfying the same count identity, including that witness. The identity also makes the witness unique. The proof transfers the initial coverage bound directly to this joint event. The denominator in `positiveFraction` counts all $(2^n)!$ orderings.
 
-The checks were developed during an AI-assisted review of v0.4.0. The series check adapts private lemmas from [Identify](CubeCrossing/Identify.lean). The comparison tests the meaning of the conclusion and uses the library to prove it.
+The original checks were developed during an AI-assisted review of v0.4.0. The series check adapts private lemmas from [Identify](CubeCrossing/Identify.lean). The comparison tests the meaning of the conclusion and uses the library to prove it.
 
 ## Why a union bound is enough
 

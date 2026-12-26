@@ -1,6 +1,6 @@
 # One crossing for cube-hull Ehrhart numerators
 
-**kter1 · Lean 4.31.0 · v0.4.1 · Probabilistic one-crossing theorem**
+**kter1 · Lean 4.31.0 · v0.4.2 · Probabilistic one-crossing theorem**
 
 [Main theorem](CubeCrossing/Probabilistic.lean) · [Random coverage](CubeCrossing/RandomCoverage.lean) · [Deterministic theorem](CubeCrossing/CoveredCrossing.lean) · [Manuscript statement](review/Manuscript.lean) · [Proof guide](REVIEW.md) · [Verifier](verify.py) · [Citation](CITATION.cff)
 
@@ -8,7 +8,7 @@ Add the vertices of a cube in a uniformly random order. Once the Ehrhart numerat
 
 This library formalizes Proposed Theorem 1 of *Gaussian windows at fixed size and the growth of random cube hulls*. It includes the coefficient estimates from Part A of *Two transitions for Ehrhart numerators of random 0/1 polytopes*. The reference is the two-paper v0.2.0 snapshot at commit `55f7e503560ac1319d39ae467e606b40a403fc0c`. The formalization is AI-assisted and open for mathematical review.
 
-**New in v0.4.1.** The [manuscript checks](review/Manuscript.lean) express Proposed Theorem 1 directly using integer lattice points and complex root multisets. This release also corrects two descriptions of the reversed deficit. All library statements and proofs are unchanged from v0.4.0.
+**New in v0.4.2.** The [strengthened theorem](review/Positive.lean) includes monicity and strict positivity of every coefficient through degree $n-1$ at every observed rank. It uses the same orderings and lattice counts as the [manuscript statement](review/Manuscript.lean). The 80 library modules are unchanged from v0.4.1.
 
 ## Main theorem
 
@@ -21,6 +21,8 @@ There are unique ranks $m_0<K_1<K_2\le2^n$. Simultaneously for every $m_0\le m\l
 - the Ehrhart numerator is strictly log-concave exactly when $m\ge K_1$,
 - its roots are all simple and negative exactly when $m\ge K_2$,
 - before $K_2$ there are $n-3$ distinct negative roots and exactly one nonreal conjugate pair, all simple.
+
+[PositiveEvent](review/Positive.lean) combines the manuscript's crossing event with the additional requirement that every numerator in the observed interval be monic and have positive coefficients. [positive_fraction_bound and positive_fraction_limit](review/Positive.lean) prove that the fraction of all $(2^n)!$ orderings satisfying this stronger event is at least $1-\exp(-n^3/4)$ for $n\ge10^6$ and tends to one.
 
 [Crossings.unique and Crossings.last_step](CubeCrossing/Crossing.lean) give uniqueness and the exact change at $K_2$. [RankLocation](CubeCrossing/Hulls.lean) gives the finite bounds
 
@@ -81,7 +83,7 @@ The limit theorem is unconditional. [chance](CubeCrossing/Uniform.lean) is the n
 
 The [numerator](CubeCrossing/Numerator.lean) is defined by binomial convolution through degree $n$. [covered_series](CubeCrossing/Deficit.lean) proves its generating identity for the entire counting sequence at every real $0<z<1$. [Growth.prefix_series](CubeCrossing/CoveredCrossing.lean) also proves that every observed hull has the cube center in its interior.
 
-The ordering theorem covers Proposed Theorem 1. Independent sampling is treated through face coverage. The fixed-parameter equality cases in Theorem A, the Gaussian windows and their correlations remain outside this library. The [translation proof](review/Manuscript.lean) connects two explicit Lean statements. Mathematical review of how they represent the paper and questions of priority remain open.
+The ordering theorem covers Proposed Theorem 1. Independent sampling is treated through face coverage. The full fixed-parameter table in Theorem A, the Gaussian windows and their correlations, the sharp perturbation radius in Theorem C and the finite example in Part D remain outside this formalization. The [translation proof](review/Manuscript.lean) connects two explicit Lean statements. Mathematical review of how they represent the paper and questions of priority remain open.
 
 ## Reproduce
 
@@ -95,7 +97,7 @@ lake env python3 -I -B review/check_review.py
 
 The [library verifier](verify.py) uses only the Python standard library. It builds the library and checks 156 axiom reports against `propext`, `Classical.choice` and `Quot.sound`. Positive controls cover the finite probability bound, limit, budget cutoff and $n=3$ midpoint. Five negative controls require Lean to reject two shifted ranks, a flipped midpoint sign, an attempt to use (7) at the exceptional linear coefficient and the wrong probability limit. Finally it runs `lake env leanchecker -v CubeCrossing`.
 
-The [separate review checker](review/check_review.py) compiles six modules, checks 17 theorem reports and replays the review declarations. Both checks use Lean's kernel with the imported environment. The [GitHub workflow](.github/workflows/verify.yml) runs both commands.
+The [separate review checker](review/check_review.py) compiles seven modules, checks 23 theorem reports, tests the strengthened fraction and its limit, and replays the review declarations. Both verifiers use Lean's kernel with the imported Mathlib environment. The [GitHub workflow](.github/workflows/verify.yml) runs both commands.
 
 The toolchain and dependency lockfile are committed. Mathlib is pinned to `fabf563a7c95a166b8d7b6efca11c8b4dc9d911f`. Local dependency caches, compiled objects and manuscripts are excluded.
 
