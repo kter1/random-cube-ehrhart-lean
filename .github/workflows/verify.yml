@@ -27,6 +27,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y elan
+          elan --version
           elan toolchain install "$(cat lean-toolchain)"
           lean --version
           python3 --version

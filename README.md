@@ -1,30 +1,41 @@
 # One crossing for cube-hull Ehrhart numerators
 
-**kter1 · Lean 4.31.0 · v0.4.2 · Probabilistic one-crossing theorem**
+**Lean 4.31.0 · v1.0.0 · kter1**
 
-[Main theorem](CubeCrossing/Probabilistic.lean) · [Random coverage](CubeCrossing/RandomCoverage.lean) · [Deterministic theorem](CubeCrossing/CoveredCrossing.lean) · [Manuscript statement](review/Manuscript.lean) · [Proof guide](REVIEW.md) · [Verifier](verify.py) · [Citation](CITATION.cff)
+[Theorem](CubeCrossing/Probabilistic.lean) · [Manuscript statement](review/Manuscript.lean) · [Positive coefficients](review/Positive.lean) · [Proof guide](REVIEW.md) · [Citation](CITATION.cff)
 
-Add the vertices of a cube in a uniformly random order. Once the Ehrhart numerator of the growing hull becomes strictly log-concave, can it lose that property at the next step? With high probability, from the starting rank below, the property begins exactly once and persists. The same holds for simple negative roots, at a rank asymptotically twice as large.
+Reveal the vertices of the unit cube in a uniformly random order. How many vertices does it take for the Ehrhart numerator of their convex hull to have only simple negative roots?
 
-This library formalizes Proposed Theorem 1 of *Gaussian windows at fixed size and the growth of random cube hulls*. It includes the coefficient estimates from Part A of *Two transitions for Ehrhart numerators of random 0/1 polytopes*. The reference is the two-paper v0.2.0 snapshot at commit `55f7e503560ac1319d39ae467e606b40a403fc0c`. The formalization is AI-assisted and open for mathematical review.
-
-**New in v0.4.2.** The [strengthened theorem](review/Positive.lean) includes monicity and strict positivity of every coefficient through degree $n-1$ at every observed rank. It uses the same orderings and lattice counts as the [manuscript statement](review/Manuscript.lean). The 80 library modules are unchanged from v0.4.1.
+With probability tending to one, strict log-concavity begins near $3^{n/2}$ vertices and all roots become simple and negative near $2\cdot 3^{n/2}$ vertices. **Each transition happens exactly once** over the observed ranks. Both properties persist through the full cube.
 
 ## Main theorem
 
-Choose a uniformly random ordering of all $2^n$ cube vertices. Let $P_m$ be the convex hull of the first $m$ vertices. Set $S=(\sqrt{3})^n$, $k=\lfloor 11n/50\rfloor$ and $m_0=n^3 2^{n-k}$.
+Let $P_m$ be the convex hull of the first $m$ vertices of $\{0,1\}^n$. For a full-dimensional hull its Ehrhart numerator $H_m$ records the lattice counts of all dilations through
 
-[probabilistic_one_crossing](CubeCrossing/Probabilistic.lean) proves that the probability of the following **single event** tends to one. For $n\ge10^6$, [one_crossing_probability](CubeCrossing/Probabilistic.lean) gives the explicit lower bound $1-\exp(-n^3/4)$.
+$$
+H_m(t)=(1-t)^{n+1}\sum_{r\ge 0}\lvert rP_m\cap\mathbb Z^n\rvert\,t^r.
+$$
 
-There are unique ranks $m_0<K_1<K_2\le2^n$. Simultaneously for every $m_0\le m\le2^n$, the hull $P_m$ is full dimensional, its Ehrhart numerator has degree $n-1$, and
+Set $S=3^{n/2}$, $k=\lfloor 11n/50\rfloor$ and $m_0=n^3 2^{n-k}$. Observation starts at $m_0$, and [firstRank_small](CubeCrossing/Endpoints.lean) proves $m_0/S\to0$. The theorem makes no assertion about earlier ranks.
 
-- the Ehrhart numerator is strictly log-concave exactly when $m\ge K_1$,
-- its roots are all simple and negative exactly when $m\ge K_2$,
-- before $K_2$ there are $n-3$ distinct negative roots and exactly one nonreal conjugate pair, all simple.
+With probability tending to one there are unique ranks $m_0<K_1<K_2\le 2^n$ for which the table holds **simultaneously for every observed rank** in the same ordering. Throughout this interval, $P_m$ is full dimensional and $H_m$ is monic of degree $n-1$ with strictly positive coefficients.
 
-[PositiveEvent](review/Positive.lean) combines the manuscript's crossing event with the additional requirement that every numerator in the observed interval be monic and have positive coefficients. [positive_fraction_bound and positive_fraction_limit](review/Positive.lean) prove that the fraction of all $(2^n)!$ orderings satisfying this stronger event is at least $1-\exp(-n^3/4)$ for $n\ge10^6$ and tends to one.
+| Rank | Strictly log-concave coefficients | Zeros of $H_m$ |
+| --- | --- | --- |
+| $m_0\le m<K_1$ | No | $n-3$ simple negative zeros and one nonreal conjugate pair |
+| $K_1\le m<K_2$ | Yes | $n-3$ simple negative zeros and one nonreal conjugate pair |
+| $K_2\le m\le 2^n$ | Yes | $n-1$ simple negative zeros |
 
-[Crossings.unique and Crossings.last_step](CubeCrossing/Crossing.lean) give uniqueness and the exact change at $K_2$. [RankLocation](CubeCrossing/Hulls.lean) gives the finite bounds
+Strict log-concavity means $h_i^2>h_{i-1}h_{i+1}$ at every interior index of $H_m(t)=\sum_i h_i t^i$. The [last step](CubeCrossing/Crossing.lean) compares the root multisets immediately before and after one insertion at $K_2$.
+
+[PositiveEvent](review/Positive.lean) expresses the table and coefficient conditions using integer lattice points and complex root multisets. For $n\ge 10^6$, [positive_fraction_bound](review/Positive.lean) gives the explicit guarantee
+
+$$
+\frac{\lvert\{\text{orderings satisfying the event}\}\rvert}{(2^n)!}
+\ge 1-\exp(-n^3/4).
+$$
+
+The [library theorem](CubeCrossing/Probabilistic.lean) proves uniqueness and [quantitative bounds](CubeCrossing/Hulls.lean) on the crossing ranks. Both proofs start from the same initial coverage event. In particular, [rank_concentration](CubeCrossing/Probabilistic.lean) gives joint convergence in probability of $(K_1/S,K_2/S)$ to $(1,2)$. On the library success event the finite bounds are
 
 $$
 1-\frac1n+\frac{n+1}S<\frac{K_1}S\le1+\frac1n+\frac{n+2}S,
@@ -32,9 +43,39 @@ $$
 2-\frac4n+\frac{n+1}S<\frac{K_2}S\le2+\frac2n+\frac{n+2}S.
 $$
 
-[rank_concentration](CubeCrossing/Probabilistic.lean) proves that, for every $\delta>0$, both ratios are within $\delta$ of 1 and 2 respectively with probability tending to one. [firstRank_small](CubeCrossing/Endpoints.lean) proves $m_0/S\to0$. The cutoff is sufficient. There is no assertion about earlier prefixes.
+## Check the proofs
 
-## Probability of simultaneous coverage
+With Elan, Git and Python 3.10 or later, run these commands from the repository root. The first run needs network access for the pinned toolchain, packages and Mathlib cache. The two verification commands run sequentially.
+
+~~~sh
+export LEAN_NUM_THREADS=1
+lake exe cache get
+python3 -I -B verify.py
+lake env python3 -I -B review/check_review.py
+~~~
+
+| Check | Expected result |
+| --- | --- |
+| [Library](verify.py) | 80 modules replayed, 156 selected declarations checked, five deliberately false statements rejected |
+| [Manuscript comparison](review/check_review.py) | Seven modules replayed, 23 theorem reports checked, the factorial denominator and limit verified |
+
+Both verifiers allow only `propext`, `Classical.choice` and `Quot.sound` in the axiom reports. LeanChecker replays project declarations against the imported environment. Mathlib is pinned to `fabf563a7c95a166b8d7b6efca11c8b4dc9d911f` in the [dependency manifest](lake-manifest.json). The [GitHub workflow](.github/workflows/verify.yml) runs both verifiers.
+
+## What the formalization covers
+
+This AI-assisted project formalizes Proposed Theorem 1 of *Gaussian windows at fixed size and the growth of random cube hulls*. It also proves the coefficient bounds in Part A and the Eulerian Sign Lemma in Part C of *Two transitions for Ehrhart numerators of random 0/1 polytopes*. The [citation file](CITATION.cff) identifies the two preprints at v0.2.0, commit `55f7e503560ac1319d39ae467e606b40a403fc0c`. Their manuscripts are maintained separately.
+
+The ordering theorem concerns uniform random permutations. For independent inclusion this library proves simultaneous face-center coverage. The full fixed-parameter table, Gaussian windows, joint correlations, sharp radius in Theorem C and finite example in Part D remain outside the formalization.
+
+For independent review, start with [PaperEvent and translation](review/Manuscript.lean), then check [PositiveEvent](review/Positive.lean). The [proof guide](REVIEW.md) follows the arguments back to the definitions. Reports on the mathematics, earlier work and reproducibility are welcome through the [review template](.github/ISSUE_TEMPLATE/review.md).
+
+## How the proof works
+
+The limit theorem is unconditional. [chance](CubeCrossing/Uniform.lean) is the number of successful orderings divided by the total number of orderings. [prefix_growth](CubeCrossing/Orderings.lean) derives [Growth](CubeCrossing/Hulls.lean) from coverage at the first observed rank. [covered_single_hull](CubeCrossing/CoveredCrossing.lean) proves the coefficient bounds, tail estimates and higher log-concavity comparisons that the earlier [conditional results](CubeCrossing/Effective.lean) required. The root brackets follow from the grid estimates.
+
+The [numerator](CubeCrossing/Numerator.lean) is defined by binomial convolution through degree $n$. [covered_series](CubeCrossing/Deficit.lean) proves its generating identity for the entire counting sequence at every real $0<z<1$. [Growth.prefix_series](CubeCrossing/CoveredCrossing.lean) also proves that every observed hull has the cube center in its interior.
+
+### Probability of simultaneous coverage
 
 For any face dimension $k$, [prefix_failure and independent_failure](CubeCrossing/RandomCoverage.lean) prove
 
@@ -47,7 +88,7 @@ Here $\mu=m$ for the first $0\le m\le 2^n$ positions of a uniform ordering, or $
 
 For $n\ge4096$, [sustained_coverage](CubeCrossing/RandomCoverage.lean) gives the following guarantee for a uniform ordering. With probability at least $1-\exp(-n^3/4)$, every prefix from $m_0$ onward covers all face centers of dimension at least $\lfloor11n/50\rfloor$. One initial coverage event suffices for [covered_crossing](CubeCrossing/CoveredCrossing.lean).
 
-## From a covered hull to (5)–(7)
+### From a covered hull to (5)–(7)
 
 [covered_deficits](CubeCrossing/Deficit.lean) applies to **any** binary hull with all $k$-face centers covered, $0\le k\le0.22n$ and $n\ge10^6$. It has no sample-size or insertion-order assumption. [Centers.covered](CubeCrossing/Coverage.lean) extends coverage at exactly dimension $k$ to all larger dimensions.
 
@@ -61,7 +102,7 @@ Let $H$ be the numerator and $A_n$ the Eulerian polynomial. Write $e_i=[t^i]A_n$
 
 The [proof](CubeCrossing/LossBounds.lean) extends (6) down to $z=e^{-n/4000}$. This permits the wider central grid $|x|\le n/4000$ at the finite cutoff. The [half-open partition](CubeCrossing/Divide.lean) gives a [direct proof for cube hulls](COVERAGE.md). Its reverse injection suffices for the inequalities. The full reversed series equality in (3) is outside the proof.
 
-## Eulerian sign estimates and insertion bounds
+### Eulerian sign estimates and insertion bounds
 
 For $n\ge3$, let $A_n$ be the [Eulerian polynomial](CubeCrossing/Descent.lean) defined by the ordinary descent recurrence. Set $N=n+1$, $x_j=\pi\cot(\pi j/N)$ and $z_j=e^{-x_j}$. The $z_j$ increase strictly. For $1\le j\le n$, [sign_uniform and sign_local](CubeCrossing/Signs.lean) prove both bounds from Part C.
 
@@ -77,30 +118,6 @@ The first includes $x_j=0$. [Perturbation](CubeCrossing/Perturbation.lean) prove
 
 For $n\ge512$, [budgets_of_ge](CubeCrossing/Budgets.lean) proves both binomial-sum bounds for the stated cutoff, including the lower-order terms. The [endpoint inequalities](CubeCrossing/Endpoints.lean) all hold for $n\ge4096$. These cutoffs are sufficient for the indicated estimates only.
 
-## Scope and assumptions
-
-The limit theorem is unconditional. [chance](CubeCrossing/Uniform.lean) is the number of successful orderings divided by the total number of orderings. [prefix_growth](CubeCrossing/Orderings.lean) derives [Growth](CubeCrossing/Hulls.lean) from coverage at the first observed rank. [covered_single_hull](CubeCrossing/CoveredCrossing.lean) proves the coefficient bounds, tail estimates and higher log-concavity comparisons that the earlier [conditional results](CubeCrossing/Effective.lean) required. The root brackets follow from the grid estimates.
-
-The [numerator](CubeCrossing/Numerator.lean) is defined by binomial convolution through degree $n$. [covered_series](CubeCrossing/Deficit.lean) proves its generating identity for the entire counting sequence at every real $0<z<1$. [Growth.prefix_series](CubeCrossing/CoveredCrossing.lean) also proves that every observed hull has the cube center in its interior.
-
-The ordering theorem covers Proposed Theorem 1. Independent sampling is treated through face coverage. The full fixed-parameter table in Theorem A, the Gaussian windows and their correlations, the sharp perturbation radius in Theorem C and the finite example in Part D remain outside this formalization. The [translation proof](review/Manuscript.lean) connects two explicit Lean statements. Mathematical review of how they represent the paper and questions of priority remain open.
-
-## Reproduce
-
-With Elan, Git and Python 3.10+ installed, run these commands from the repository root. A fresh installation needs network access to obtain the pinned toolchain, packages and compiled Mathlib cache.
-
-~~~sh
-lake exe cache get
-python3 -I -B verify.py
-lake env python3 -I -B review/check_review.py
-~~~
-
-The [library verifier](verify.py) uses only the Python standard library. It builds the library and checks 156 axiom reports against `propext`, `Classical.choice` and `Quot.sound`. Positive controls cover the finite probability bound, limit, budget cutoff and $n=3$ midpoint. Five negative controls require Lean to reject two shifted ranks, a flipped midpoint sign, an attempt to use (7) at the exceptional linear coefficient and the wrong probability limit. Finally it runs `lake env leanchecker -v CubeCrossing`.
-
-The [separate review checker](review/check_review.py) compiles seven modules, checks 23 theorem reports, tests the strengthened fraction and its limit, and replays the review declarations. Both verifiers use Lean's kernel with the imported Mathlib environment. The [GitHub workflow](.github/workflows/verify.yml) runs both commands.
-
-The toolchain and dependency lockfile are committed. Mathlib is pinned to `fabf563a7c95a166b8d7b6efca11c8b4dc9d911f`. Local dependency caches, compiled objects and manuscripts are excluded.
-
-## A concrete test
+### A concrete test
 
 For $P_m(X)=X^3+100X^2+(m-5)X+1$ and $6\le m\le31$, [`demo_crossings`](CubeCrossing/Example.lean) proves the abstract theorem applies with $S=10$ and $\varepsilon=1/100$. The exact ranks are 16 and 25. At 15 the first coefficient comparison is an equality, so strict log-concavity fails. This is a polynomial example. No cube-hull realization is asserted.

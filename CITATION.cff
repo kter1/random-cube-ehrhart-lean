@@ -4,7 +4,13 @@ title: "One crossing for cube-hull Ehrhart numerators in Lean"
 message: "Please cite this version of the formalization and the fixed-size supplement for Proposed Theorem 1."
 authors:
   - family-names: "kter1"
-version: "0.4.2"
+version: "1.0.0"
+abstract: >-
+  A Lean 4 formalization of the one-crossing theorem for Ehrhart numerators
+  of growing random cube hulls. Over the observed ranks of a uniform vertex
+  ordering, strict log-concavity and having only simple negative roots each
+  begin once and persist with probability tending to one. The corresponding
+  ranks divided by 3^(n/2) converge jointly in probability to 1 and 2.
 keywords:
   - "Lean"
   - "formal verification"
