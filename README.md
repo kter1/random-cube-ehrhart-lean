@@ -1,10 +1,14 @@
 # One crossing for cube-hull Ehrhart numerators
 
-**Lean 4.31.0 · v0.4.0 · Probabilistic one-crossing theorem**
+**kter1 · Lean 4.31.0 · v0.4.1 · Probabilistic one-crossing theorem**
 
-[Main theorem](CubeCrossing/Probabilistic.lean) · [Random coverage](CubeCrossing/RandomCoverage.lean) · [Deterministic theorem](CubeCrossing/CoveredCrossing.lean) · [Proof guide](REVIEW.md) · [Verifier](verify.py)
+[Main theorem](CubeCrossing/Probabilistic.lean) · [Random coverage](CubeCrossing/RandomCoverage.lean) · [Deterministic theorem](CubeCrossing/CoveredCrossing.lean) · [Manuscript statement](review/Manuscript.lean) · [Proof guide](REVIEW.md) · [Verifier](verify.py) · [Citation](CITATION.cff)
+
+Add the vertices of a cube in a uniformly random order. Once the Ehrhart numerator of the growing hull becomes strictly log-concave, can it lose that property at the next step? With high probability, from the starting rank below, the property begins exactly once and persists. The same holds for simple negative roots, at a rank asymptotically twice as large.
 
 This library formalizes Proposed Theorem 1 of *Gaussian windows at fixed size and the growth of random cube hulls*. It includes the coefficient estimates from Part A of *Two transitions for Ehrhart numerators of random 0/1 polytopes*. The reference is the two-paper v0.2.0 snapshot at commit `55f7e503560ac1319d39ae467e606b40a403fc0c`. The formalization is AI-assisted and open for mathematical review.
+
+**New in v0.4.1.** The [manuscript checks](review/Manuscript.lean) express Proposed Theorem 1 directly using integer lattice points and complex root multisets. This release also corrects two descriptions of the reversed deficit. All library statements and proofs are unchanged from v0.4.0.
 
 ## Main theorem
 
@@ -45,7 +49,7 @@ For $n\ge4096$, [sustained_coverage](CubeCrossing/RandomCoverage.lean) gives the
 
 [covered_deficits](CubeCrossing/Deficit.lean) applies to **any** binary hull with all $k$-face centers covered, $0\le k\le0.22n$ and $n\ge10^6$. It has no sample-size or insertion-order assumption. [Centers.covered](CubeCrossing/Coverage.lean) extends coverage at exactly dimension $k$ to all larger dimensions.
 
-Let $H$ be the numerator and $A_n$ the Eulerian polynomial. Write $e_i=[t^i]A_n$, $h_i=[t^i]H$, $D=A_n-H$ and $D^\vee(z)=z^{n-1}D(1/z)$. Lean proves monicity and degree $n-1$ for $H$, coefficientwise nonnegativity of $D$, and the following estimates.
+Let $H$ be the numerator and $A_n$ the Eulerian polynomial. Write $e_i=[t^i]A_n$, $h_i=[t^i]H$, $D=A_n-H$ and $D^\vee(z)=z^{n-1}D(1/z)$. The exponent $n-1$ comes from the degree of $H$. Since $D_0=0$, the [reversed deficit has degree at most $n-2$](review/Stress.lean) for $n\ge2$ under the degree hypothesis on $H$. Lean proves monicity and degree $n-1$ for $H$, coefficientwise nonnegativity of $D$, and the following estimates.
 
 | Part A | Range | Bound |
 | --- | --- | --- |
@@ -77,7 +81,7 @@ The limit theorem is unconditional. [chance](CubeCrossing/Uniform.lean) is the n
 
 The [numerator](CubeCrossing/Numerator.lean) is defined by binomial convolution through degree $n$. [covered_series](CubeCrossing/Deficit.lean) proves its generating identity for the entire counting sequence at every real $0<z<1$. [Growth.prefix_series](CubeCrossing/CoveredCrossing.lean) also proves that every observed hull has the cube center in its interior.
 
-The ordering theorem covers Proposed Theorem 1. Independent sampling is treated through face coverage. The Gaussian windows and their correlations remain outside this library. The formal proof does not establish originality or certify the translation of the paper.
+The ordering theorem covers Proposed Theorem 1. Independent sampling is treated through face coverage. The fixed-parameter equality cases in Theorem A, the Gaussian windows and their correlations remain outside this library. The [translation proof](review/Manuscript.lean) connects two explicit Lean statements. Mathematical review of how they represent the paper and questions of priority remain open.
 
 ## Reproduce
 
@@ -85,11 +89,13 @@ With Elan, Git and Python 3.10+ installed, run these commands from the repositor
 
 ~~~sh
 lake exe cache get
-lake build
 python3 -I -B verify.py
+lake env python3 -I -B review/check_review.py
 ~~~
 
-The [verifier](verify.py) uses only the Python standard library. It builds the library and checks 156 axiom reports against `propext`, `Classical.choice` and `Quot.sound`. Positive controls cover the finite probability bound, limit, budget cutoff and $n=3$ midpoint. Five negative controls require Lean to reject two shifted ranks, a flipped midpoint sign, an attempt to use (7) at the exceptional linear coefficient and the wrong probability limit. Finally it runs `lake env leanchecker -v CubeCrossing`. Replay uses Lean's kernel with the imported environment. It does not independently check Mathlib from first principles or validate the translation from the manuscript.
+The [library verifier](verify.py) uses only the Python standard library. It builds the library and checks 156 axiom reports against `propext`, `Classical.choice` and `Quot.sound`. Positive controls cover the finite probability bound, limit, budget cutoff and $n=3$ midpoint. Five negative controls require Lean to reject two shifted ranks, a flipped midpoint sign, an attempt to use (7) at the exceptional linear coefficient and the wrong probability limit. Finally it runs `lake env leanchecker -v CubeCrossing`.
+
+The [separate review checker](review/check_review.py) compiles six modules, checks 17 theorem reports and replays the review declarations. Both checks use Lean's kernel with the imported environment. The [GitHub workflow](.github/workflows/verify.yml) runs both commands.
 
 The toolchain and dependency lockfile are committed. Mathlib is pinned to `fabf563a7c95a166b8d7b6efca11c8b4dc9d911f`. Local dependency caches, compiled objects and manuscripts are excluded.
 

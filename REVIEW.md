@@ -13,6 +13,17 @@ theorem probabilistic_one_crossing :
 
 The event named **Success** quantifies over all observed ranks of that one ordering. At each rank, **EhrhartPrefix** supplies interior membership of the cube center, degree $n-1$ and the series identity for $0<z<1$. A unique pair of ranks satisfies [Crossings](CubeCrossing/Crossing.lean) and [RankLocation](CubeCrossing/Hulls.lean). Uniqueness already holds for the crossing predicates alone. Before the second crossing, [OnePair](CubeCrossing/Roots.lean) gives the full complex root multiset. Its negative real subset has cardinality $n-3$ because adding two gives the degree. The last step follows by evaluating at $K_2-1$ and $K_2$.
 
+## Compare the statement with the supplement
+
+The six Lean modules in [review](review/) are separate from the library import graph. They check the translation against the v0.2.0 supplement, `fixed-size.tex` lines 51–62. Run the [review checker](review/check_review.py) after the main verifier.
+
+1. [SampleCheck](review/SampleCheck.lean) writes the floor and ceiling as in the paper, identifies the prefix hull directly from the ordering and verifies that the sample space has $(2^n)!$ outcomes.
+2. [Lattice](review/Lattice.lean) proves a bijection with integer vectors in each positive dilation and treats dilation zero separately. [SeriesCheck](review/SeriesCheck.lean) recovers the coefficient identity for every index from the analytic series.
+3. [RootCheck](review/RootCheck.lean) checks the two full complex root multisets. [Stress](review/Stress.lean) shows why the fixed degree matters, tests the ranks immediately before and at both crossings, and proves the bound on the degree of the reversed deficit.
+4. [Manuscript](review/Manuscript.lean) states the crossing claim as `Referee.PaperEvent`. For $n\ge3$, `Referee.translation` proves that the library's success event implies this event. That direction transfers the probability lower bound. The library also specifies quantitative rank locations.
+
+The checks were developed during an AI-assisted review of v0.4.0. The series check adapts private lemmas from [Identify](CubeCrossing/Identify.lean). The comparison tests the meaning of the conclusion and uses the library to prove it.
+
 ## Why a union bound is enough
 
 1. [Faces](CubeCrossing/Faces.lean) encodes each center with three symbols per coordinate. [FaceMap](CubeCrossing/FaceMap.lean) embeds a $k$-cube by filling the free coordinates of a given face. If the chosen corners of this smaller cube contain its midpoint in their hull, the full sample contains the face center in its hull.

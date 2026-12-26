@@ -40,7 +40,7 @@ Conversely, for $x\in C\setminus K$ take the selected supports of $x+\eta u$ as 
 
 Reverse the signs of $d$ in the rule for zero coordinates. Uniqueness still holds using $x-\eta u$. Now $x$ is strictly inside $C$, since it is the sum of $x-\eta u\in C$ and $\eta u$ strictly inside $C$. It cannot be interior to $K$ because $x-\eta u$ lies outside $K$ for arbitrarily small positive $\eta$. These are the two directions of [Divide](CubeCrossing/Divide.lean). The argument needs no assertion that the reverse cells exhaust the missing interior points.
 
-## 3. Why the reversal has degree n−1
+## 3. Why the reversal uses the exponent n−1
 
 Split each forward coordinate uniquely into a nonnegative integer and a remainder in $[0,1)$ if $d_i>0$, or $(0,1]$ if $d_i<0$. The remainder still maps to an integer point because the rays are integral. Call each such point in a fundamental parallelepiped an atom. Complementing the remainders, $r_i\mapsto1-r_i$, gives the opposite half-open convention and a reverse atom of height $n+1-h$ when the forward height is $h$.
 

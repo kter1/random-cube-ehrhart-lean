@@ -1,0 +1,38 @@
+name: Verify Lean proofs
+
+'on':
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y elan
+          elan toolchain install "$(cat lean-toolchain)"
+          lean --version
+          python3 --version
+      - name: Get compiled Mathlib dependencies
+        run: lake exe cache get
+      - name: Build, check dependencies and replay the library
+        run: python3 -I -B verify.py
+      - name: Check the manuscript statement and replay the review modules
+        run: lake env python3 -I -B review/check_review.py

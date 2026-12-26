@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+type: software
+title: "One crossing for cube-hull Ehrhart numerators in Lean"
+message: "Please cite this version of the formalization and the fixed-size supplement for Proposed Theorem 1."
+authors:
+  - family-names: "kter1"
+version: "0.4.1"
+keywords:
+  - "Lean"
+  - "formal verification"
+  - "random polytopes"
+  - "Ehrhart theory"
+  - "real-rootedness"
+  - "log-concavity"
+references:
+  - type: unpublished
+    title: "Two transitions for Ehrhart numerators of random 0/1 polytopes"
+    authors:
+      - family-names: "kter1"
+    version: "0.2.0"
+    year: 2026
+    notes: "AI-assisted preprint for independent mathematical review, 26 December 2026."
+  - type: unpublished
+    title: "Gaussian windows at fixed size and the growth of random cube hulls"
+    authors:
+      - family-names: "kter1"
+    version: "0.2.0"
+    year: 2026
+    notes: "AI-assisted supplement for independent mathematical review, 26 December 2026."

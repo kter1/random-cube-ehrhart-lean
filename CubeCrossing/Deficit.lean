@@ -31,7 +31,7 @@ theorem covered_series (hb : ∀ w ∈ B, Binary w) (hc : Covered (B : Set (Poin
   ring
 
 /-- Explicit forms of (5), (6), (7), plus the structural consequences
-used in the grid argument. Reversal has degree n-1 in all three formulas. -/
+used in the grid argument. The reversed deficit uses exponent n-1, the degree of the numerator. -/
 structure DeficitBounds (B : Finset (Point n)) : Prop where
   monic : (numerator B).Monic
   degree : (numerator B).natDegree = n-1
