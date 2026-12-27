@@ -121,3 +121,9 @@ For $n\ge512$, [budgets_of_ge](CubeCrossing/Budgets.lean) proves both binomial-s
 ### A concrete test
 
 For $P_m(X)=X^3+100X^2+(m-5)X+1$ and $6\le m\le31$, [`demo_crossings`](CubeCrossing/Example.lean) proves the abstract theorem applies with $S=10$ and $\varepsilon=1/100$. The exact ranks are 16 and 25. At 15 the first coefficient comparison is an equality, so strict log-concavity fails. This is a polynomial example. No cube-hull realization is asserted.
+
+## License
+
+The original contents of this repository are licensed under the [Apache License, Version 2.0](LICENSE). This includes v1.0.0 at commit `b0d2c9497702bcbe2411b1fb83477dee657781a7`.
+
+Third-party dependencies retain their own licenses. The two separately distributed manuscripts are outside this grant.

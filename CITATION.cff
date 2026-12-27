@@ -5,6 +5,9 @@ message: "Please cite this version of the formalization and the fixed-size suppl
 authors:
   - family-names: "kter1"
 version: "1.0.0"
+license: Apache-2.0
+repository-code: "https://github.com/kter1/random-cube-ehrhart-lean"
+commit: "b0d2c9497702bcbe2411b1fb83477dee657781a7"
 abstract: >-
   A Lean 4 formalization of the one-crossing theorem for Ehrhart numerators
   of growing random cube hulls. Over the observed ranks of a uniform vertex
