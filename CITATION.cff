@@ -27,6 +27,9 @@ references:
     authors:
       - family-names: "kter1"
     version: "0.2.0"
+    url: "https://github.com/kter1/random-cube-ehrhart/blob/55f7e503560ac1319d39ae467e606b40a403fc0c/paper/random-cube-ehrhart.pdf"
+    repository-code: "https://github.com/kter1/random-cube-ehrhart"
+    commit: "55f7e503560ac1319d39ae467e606b40a403fc0c"
     year: 2026
     notes: "AI-assisted preprint for independent mathematical review, 26 December 2026."
   - type: unpublished
@@ -34,5 +37,8 @@ references:
     authors:
       - family-names: "kter1"
     version: "0.2.0"
+    url: "https://github.com/kter1/random-cube-ehrhart/blob/55f7e503560ac1319d39ae467e606b40a403fc0c/paper/fixed-size.pdf"
+    repository-code: "https://github.com/kter1/random-cube-ehrhart"
+    commit: "55f7e503560ac1319d39ae467e606b40a403fc0c"
     year: 2026
     notes: "AI-assisted supplement for independent mathematical review, 26 December 2026."

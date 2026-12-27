@@ -6,7 +6,7 @@ title: "[Review] "
 
 ## Statement or command
 
-Give the version or commit, the Lean declaration or file and line, and the corresponding manuscript section if relevant.
+Give the version or commit and the Lean declaration or file and line. For a manuscript comparison, name the [v0.2.0 paper](https://github.com/kter1/random-cube-ehrhart/releases/tag/v0.2.0) and section. The [one-crossing statement](https://github.com/kter1/random-cube-ehrhart/blob/55f7e503560ac1319d39ae467e606b40a403fc0c/paper/fixed-size.tex#L51-L62) is on page 1 of the supplement.
 
 ## Evidence
 

@@ -2,7 +2,7 @@
 
 **Lean 4.31.0 · v1.0.0 · kter1**
 
-[Theorem](CubeCrossing/Probabilistic.lean) · [Manuscript statement](review/Manuscript.lean) · [Positive coefficients](review/Positive.lean) · [Proof guide](REVIEW.md) · [Citation](CITATION.cff)
+[Theorem](CubeCrossing/Probabilistic.lean) · [Manuscript statement](review/Manuscript.lean) · [Positive coefficients](review/Positive.lean) · [Preprints](https://github.com/kter1/random-cube-ehrhart/releases/tag/v0.2.0) · [Proof guide](REVIEW.md) · [Citation](CITATION.cff)
 
 Reveal the vertices of the unit cube in a uniformly random order. How many vertices does it take for the Ehrhart numerator of their convex hull to have only simple negative roots?
 
@@ -63,11 +63,21 @@ Both verifiers allow only `propext`, `Classical.choice` and `Quot.sound` in the 
 
 ## What the formalization covers
 
-This AI-assisted project formalizes Proposed Theorem 1 of *Gaussian windows at fixed size and the growth of random cube hulls*. It also proves the coefficient bounds in Part A and the Eulerian Sign Lemma in Part C of *Two transitions for Ehrhart numerators of random 0/1 polytopes*. The [citation file](CITATION.cff) identifies the two preprints at v0.2.0, commit `55f7e503560ac1319d39ae467e606b40a403fc0c`. Their manuscripts are maintained separately.
+This AI-assisted project formalizes [Proposed Theorem 1](https://github.com/kter1/random-cube-ehrhart/blob/55f7e503560ac1319d39ae467e606b40a403fc0c/paper/fixed-size.tex#L51-L62) on the first page of the [supplement (PDF)](https://github.com/kter1/random-cube-ehrhart/blob/55f7e503560ac1319d39ae467e606b40a403fc0c/paper/fixed-size.pdf). The [rank concentration theorem](CubeCrossing/Probabilistic.lean#L69-L82) proves the joint limit $(1,2)$ derived in the supplement's [localization argument](https://github.com/kter1/random-cube-ehrhart/blob/55f7e503560ac1319d39ae467e606b40a403fc0c/paper/fixed-size.tex#L173-L174).
+
+For the [main paper (PDF)](https://github.com/kter1/random-cube-ehrhart/blob/55f7e503560ac1319d39ae467e606b40a403fc0c/paper/random-cube-ehrhart.pdf), Lean proves the [coefficient bounds in Part A](https://github.com/kter1/random-cube-ehrhart/blob/55f7e503560ac1319d39ae467e606b40a403fc0c/paper/random-cube-ehrhart.tex#L137-L152) and the [Eulerian sign estimates in Part C](https://github.com/kter1/random-cube-ehrhart/blob/55f7e503560ac1319d39ae467e606b40a403fc0c/paper/random-cube-ehrhart.tex#L349-L371). The [citation file](CITATION.cff) records the exact [v0.2.0 revision](https://github.com/kter1/random-cube-ehrhart/commit/55f7e503560ac1319d39ae467e606b40a403fc0c) of both preprints.
 
 The ordering theorem concerns uniform random permutations. For independent inclusion this library proves simultaneous face-center coverage. The full fixed-parameter table, Gaussian windows, joint correlations, sharp radius in Theorem C and finite example in Part D remain outside the formalization.
 
 For independent review, start with [PaperEvent and translation](review/Manuscript.lean), then check [PositiveEvent](review/Positive.lean). The [proof guide](REVIEW.md) follows the arguments back to the definitions. Reports on the mathematics, earlier work and reproducibility are welcome through the [review template](.github/ISSUE_TEMPLATE/review.md).
+
+## Related work
+
+[Füredi, Theorem 1.2](https://www.renyi.hu/~furedi/PUBS3/furedi_054_random_in_d_cube.pdf#page=2) and [Gillmann, §3.1.2](https://d-nb.info/983177910/34#page=54) study when a random hull contains the center of a cube. The [coverage argument](CubeCrossing/RandomCoverage.lean) here controls the centers of all faces of a prescribed dimension simultaneously. Once the hull contains these centers at the starting rank, every later hull contains them too.
+
+The cotangent grid and estimates for the odd poles have close precedents in [Bhattacharjee, §8](https://doi.org/10.5281/zenodo.24169702) and [Schubr, Lemmas 3–6](https://doi.org/10.5281/zenodo.25508481). The [sign estimates](CubeCrossing/Signs.lean) here also control the denominator $A_n(z_j)$, giving bounds on $|A_n(-z_j)|/A_n(z_j)$ that can be compared with relative coefficient errors.
+
+Both preprints await independent peer review. Mathematical priority remains open.
 
 ## How the proof works
 
